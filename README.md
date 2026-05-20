@@ -53,3 +53,28 @@ Active Development
 
 ## Disclaimer
 MAKO ZERO is developed strictly for educational, research, and authorised testing purposes only.
+
+
+##CODE FOR WIFI
+#include <WiFi.h>
+
+void setup() {
+  Serial.begin(115200);
+
+  WiFi.mode(WIFI_STA);
+  WiFi.disconnect();
+
+  Serial.println("MAKO ZERO STARTED");
+
+  int n = WiFi.scanNetworks();
+
+  for(int i=0;i<n;i++) {
+    Serial.println(WiFi.SSID(i));
+  }
+}
+
+void loop() {
+}
+
+
+
