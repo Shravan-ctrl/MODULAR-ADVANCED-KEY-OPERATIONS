@@ -1,61 +1,5 @@
-# MODULAR-ADVANCED-KEY-OPERATIONS
-MAKO ZERO is a DIY offensive security and wireless reconnaissance platform built using the ESP32 Development Board and Arduino Mega 2560. The system combines Wi-Fi reconnaissance, Bluetooth scanning, and dual RFID technologies into a modular embedded cybersecurity platform.
+## CODE FOR WIFI
 
-## Key Features
-- Wi-Fi reconnaissance and nearby network scanning
-- Bluetooth device detection and monitoring
-- Dual RFID reader integration
-- RFID UID detection and authentication testing
-- Expandable modular hardware architecture
-- Embedded wireless experimentation platform
-
----
-
-## Hardware Components
-- ESP32 Development Board
-- Arduino Mega 2560
-- MFRC522 RFID Reader Module
-- EM-18 RFID Reader Module
-- Bluetooth Module
-
----
-
-## Software & Technologies
-- Embedded C/C++
-- Arduino IDE
-- ESP32 Wi-Fi Libraries
-- ESP32 BLE Libraries
-- Serial Communication Protocols
-
----
-
-## System Architecture
-- ESP32 acts as the primary wireless communication and scanning controller.
-- Arduino Mega provides GPIO expansion and peripheral interfacing.
-- MFRC522 and EM-18 modules perform RFID detection and UID processing.
-- Bluetooth module enables nearby device discovery and monitoring.
-
----
-
-## Applications
-- Wireless reconnaissance
-- RFID access-control demonstrations
-- Embedded cybersecurity research
-- IoT security experimentation
-- Educational security projects
-
----
-
-## Project Status
-Active Development
-
----
-
-## Disclaimer
-MAKO ZERO is developed strictly for educational, research, and authorised testing purposes only.
-
-
-##CODE FOR WIFI
 #include <WiFi.h>
 
 void setup() {
@@ -76,5 +20,80 @@ void setup() {
 void loop() {
 }
 
+## CODE FOR RFID
+#include <SPI.h>
+#include <MFRC522.h>
 
+#define SS_PIN 5
+#define RST_PIN 22
 
+MFRC522 rfid(SS_PIN, RST_PIN);
+
+void setup() {
+    Serial.begin(115200);
+
+    SPI.begin();
+    rfid.PCD_Init();
+
+    Serial.println("=== MAKO ZERO RFID MODULE INITIALIZED ===");
+    Serial.println("Scan RFID Card...");
+}
+
+void loop() {
+
+    // Detect New RFID Card
+    if (!rfid.PICC_IsNewCardPresent()) {
+        return;
+    }
+
+    // Read RFID Card
+    if (!rfid.PICC_ReadCardSerial()) {
+        return;
+    }
+
+    Serial.print("RFID UID : ");
+
+    for (byte i = 0; i < rfid.uid.size; i++) {
+
+        Serial.print(rfid.uid.uidByte[i] < 0x10 ? " 0" : " ");
+        Serial.print(rfid.uid.uidByte[i], HEX);
+    }
+
+    Serial.println();
+    Serial.println("Access Token Detected");
+    Serial.println("----------------------------");
+
+    rfid.PICC_HaltA();
+}
+
+## CODE FOR BLE
+#include "BluetoothSerial.h"
+
+BluetoothSerial SerialBT;
+
+void setup() {
+
+    Serial.begin(115200);
+
+    SerialBT.begin("MAKO_ZERO");
+
+    Serial.println("=== MAKO ZERO BLE MODULE INITIALIZED ===");
+    Serial.println("Bluetooth Device Ready");
+}
+
+void loop() {
+
+    // Check Incoming Bluetooth Data
+    if (SerialBT.available()) {
+
+        char incoming = SerialBT.read();
+
+        Serial.print("Received via Bluetooth : ");
+        Serial.println(incoming);
+    }
+
+    // Send Status Message
+    SerialBT.println("MAKO ZERO ACTIVE");
+
+    delay(3000);
+}
